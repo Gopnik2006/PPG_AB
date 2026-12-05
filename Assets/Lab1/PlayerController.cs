@@ -25,12 +25,14 @@ public class PlayerController : MonoBehaviour
     Vector3? target;                         // cel dla ruchu myszą (pkt 8)
     float standHeight, standCenterY;
     bool crouchToggled;
+    PlayerStats stats;
 
     void Start()
     {
         cc = GetComponent<CharacterController>();
         standHeight = cc.height;
         standCenterY = cc.center.y;
+        stats = GetComponent<PlayerStats>();
     }
 
     public void SetTarget(Vector3 p) => target = p;
@@ -43,7 +45,11 @@ public class PlayerController : MonoBehaviour
         if (Input.GetKeyDown(crouchToggleKey)) crouchToggled = !crouchToggled;
         bool crouching = crouchToggled || Input.GetKey(crouchKey);
 
-        bool sprinting = Input.GetKey(sprintKey) && !crouching && !aiming;
+        bool moving = Mathf.Abs(Input.GetAxisRaw("Horizontal")) + Mathf.Abs(Input.GetAxisRaw("Vertical")) > 0f || target.HasValue;
+        
+        bool sprinting = Input.GetKey(sprintKey) && !crouching && !aiming && moving && stats.CanSprint;
+        stats.UseStamina(sprinting, Time.deltaTime);
+        
         float spd = crouching ? crouchSpeed : (sprinting ? sprintSpeed : speed);
         if (aiming) spd *= aimSpeedMultiplier;
         Vector3 move = Vector3.zero;
